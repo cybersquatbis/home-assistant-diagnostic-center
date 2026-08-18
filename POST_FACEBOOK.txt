@@ -1,0 +1,20 @@
+🏠 HA DIAGNOSTIC CENTER — HOME ASSISTANT
+
+Je partage une version communautaire/anonymisée de mon Centre de Diagnostic Lovelace.
+
+Le cockpit regroupe en une vue :
+• audit configuration et doublons ;
+• inventaire des entités ;
+• analyse des usages/commandes ;
+• dépendances et niveau de risque ;
+• audit alarme ;
+• audit énergie ;
+• score de synthèse et état global.
+
+⚠️ À savoir : le ZIP contient la partie interface Lovelace nettoyée. Le backend d'audit est volontairement décrit sous forme de contrat d'entités/scripts afin que chacun puisse l'adapter à son installation.
+
+Pré-requis interface : custom:button-card.
+
+J'ai retiré les noms, identifiants et références personnelles avant publication.
+
+Le README et la liste exacte des entités attendues sont inclus dans l'archive.
