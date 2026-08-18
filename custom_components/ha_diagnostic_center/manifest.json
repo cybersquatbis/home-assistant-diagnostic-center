@@ -1,13 +1,13 @@
 {
   "domain": "ha_diagnostic_center",
   "name": "HA Diagnostic Center",
-  "version": "2.0.0-beta.1",
-  "documentation": "https://github.com/cybersquatbis/home-assistant-diagnostic-center",
-  "issue_tracker": "https://github.com/cybersquatbis/home-assistant-diagnostic-center/issues",
   "codeowners": ["@cybersquatbis"],
   "config_flow": true,
+  "documentation": "https://github.com/cybersquatbis/home-assistant-diagnostic-center",
   "integration_type": "service",
-  "single_config_entry": true,
   "iot_class": "calculated",
-  "requirements": []
+  "issue_tracker": "https://github.com/cybersquatbis/home-assistant-diagnostic-center/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "2.0.0-beta.1"
 }

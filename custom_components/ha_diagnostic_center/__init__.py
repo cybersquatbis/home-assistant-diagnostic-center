@@ -4,13 +4,23 @@ from __future__ import annotations
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, ServiceCall
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import config_validation as cv
 
 from .const import (
-    DOMAIN, PLATFORMS, SERVICES, SERVICE_ANALYZE_DEPENDENCIES,
-    SERVICE_ANALYZE_USAGE, SERVICE_AUDIT_ALARM, SERVICE_AUDIT_CONFIGURATION,
-    SERVICE_AUDIT_ENERGY, SERVICE_BUILD_REGISTRY, SERVICE_RUN_ALL,
+    DOMAIN,
+    PLATFORMS,
+    SERVICES,
+    SERVICE_ANALYZE_DEPENDENCIES,
+    SERVICE_ANALYZE_USAGE,
+    SERVICE_AUDIT_ALARM,
+    SERVICE_AUDIT_CONFIGURATION,
+    SERVICE_AUDIT_ENERGY,
+    SERVICE_BUILD_REGISTRY,
+    SERVICE_RUN_ALL,
 )
 from .engine import DiagnosticManager
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 SERVICE_METHODS = {
     SERVICE_RUN_ALL: "async_run_all",

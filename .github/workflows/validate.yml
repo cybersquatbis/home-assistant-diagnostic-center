@@ -30,3 +30,6 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
+          # Repository description/topics are GitHub settings, not source files.
+          # They are ignored in CI until those settings are populated on the repository.
+          ignore: description topics
