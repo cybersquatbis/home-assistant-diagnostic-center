@@ -1,0 +1,32 @@
+HA DIAGNOSTIC CENTER — VALIDATION V1.0.0
+=======================================
+
+YAML : OK
+Blocs JavaScript button-card contrôlés avec node --check : 10 / 10 OK
+Références personnelles recherchées : 0 occurrence
+  - nom de propriétaire : 0
+  - préfixe de scripts privé : 0
+  - e-mail : 0
+  - IPv4 : 0
+  - service mobile personnel : 0
+  - device_id YAML : 0
+  - UUID utilisateur YAML : 0
+  - localisation personnelle : 0
+  - autre nom de personne testé : 0
+
+Références backend distinctes détectées : 13
+  - script.ha_diag_analyser_alarme
+  - script.ha_diag_analyser_energie_complete
+  - script.ha_diag_analyser_systeme_complet
+  - script.ha_diag_construire_registry
+  - script.ha_diag_lancer_analyse_dependances_systeme
+  - script.ha_diag_lancer_analyse_usages_systeme
+  - script.ha_diag_lancer_audit_configuration
+  - sensor.configuration_manager_audit
+  - sensor.dependency_graph_systeme
+  - sensor.engineering_analyse_systeme
+  - sensor.engineering_audit_alarme
+  - sensor.engineering_audit_energie
+  - sensor.registry_central_etat
+
+IMPORTANT : cette édition valide l’interface fournie. Le backend n’était pas présent dans le fichier source et n’est pas inventé dans le ZIP public.
