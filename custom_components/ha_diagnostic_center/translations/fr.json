@@ -1,0 +1,13 @@
+{
+  "title": "HA Diagnostic Center",
+  "config": {"step": {"user": {"title": "HA Diagnostic Center", "description": "Installe le backend communautaire local et en lecture seule."}}, "abort": {"already_configured": "HA Diagnostic Center est deja configure."}},
+  "services": {
+    "run_all": {"name": "Lancer tous les diagnostics", "description": "Actualise les rapports configuration, inventaire, usages, dependances, alarme et energie."},
+    "audit_configuration": {"name": "Auditer la configuration", "description": "Actualise le rapport de sante de la configuration et des entites."},
+    "build_registry": {"name": "Construire le registre", "description": "Actualise les compteurs des entites, appareils et entrees de configuration."},
+    "analyze_usage": {"name": "Analyser les usages", "description": "Analyse les fichiers YAML locaux pour compter les references et actions de commande."},
+    "analyze_dependencies": {"name": "Analyser les dependances", "description": "Estime le risque de dependance a partir des references YAML et de la disponibilite des entites."},
+    "audit_alarm": {"name": "Auditer l alarme", "description": "Verifie la disponibilite des alarmes et leur couverture dans la configuration."},
+    "audit_energy": {"name": "Auditer l energie", "description": "Verifie les capteurs energie, puissance, gaz et eau."}
+  }
+}

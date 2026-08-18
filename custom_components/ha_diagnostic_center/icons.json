@@ -1,0 +1,11 @@
+{
+  "services": {
+    "run_all": {"service": "mdi:play-circle-outline"},
+    "audit_configuration": {"service": "mdi:file-check-outline"},
+    "build_registry": {"service": "mdi:database-sync-outline"},
+    "analyze_usage": {"service": "mdi:relation-many-to-many"},
+    "analyze_dependencies": {"service": "mdi:graph-outline"},
+    "audit_alarm": {"service": "mdi:shield-check-outline"},
+    "audit_energy": {"service": "mdi:lightning-bolt-outline"}
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "title": "HA Diagnostic Center",
+  "config": {"step": {"user": {"title": "HA Diagnostic Center", "description": "Install the local, read-only community diagnostic backend."}}, "abort": {"already_configured": "HA Diagnostic Center is already configured."}},
+  "services": {
+    "run_all": {"name": "Run all diagnostics", "description": "Refresh configuration, registry, usage, dependency, alarm and energy reports."},
+    "audit_configuration": {"name": "Audit configuration", "description": "Refresh the runtime configuration and entity health report."},
+    "build_registry": {"name": "Build registry report", "description": "Refresh entity, device and config entry inventory counts."},
+    "analyze_usage": {"name": "Analyze usage", "description": "Scan local YAML configuration files for entity references and control service calls."},
+    "analyze_dependencies": {"name": "Analyze dependencies", "description": "Estimate dependency risk from YAML references and current entity availability."},
+    "audit_alarm": {"name": "Audit alarm", "description": "Check alarm control panel availability and reference coverage."},
+    "audit_energy": {"name": "Audit energy", "description": "Check energy-related sensor availability and state class readiness."}
+  }
+}

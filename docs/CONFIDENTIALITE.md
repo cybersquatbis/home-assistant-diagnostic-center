@@ -1,21 +1,19 @@
-# Confidentialité — édition communautaire
+# Confidentialite - edition communautaire
 
-Cette version publique a été préparée pour pouvoir être partagée sans exposer les détails privés de l'installation d'origine.
+The public repository contains only generic logic. No entity names, device IDs, users, IP addresses, notification targets or rules from the private Diagnostic Maison Alain installation are included.
 
-Les éléments personnels ont été retirés ou remplacés par des références génériques avant publication, notamment :
+## V2 local scan
 
-- noms de personnes ;
-- adresses e-mail ;
-- adresses IP locales ;
-- identifiants de téléphone et services de notification personnels ;
-- `device_id` et UUID utilisateurs ;
-- localisations privées ;
-- noms de scripts propres à l'installation d'origine.
+Community V2 performs part of its usage/dependency audit by reading local `.yaml` and `.yml` configuration files inside the Home Assistant config directory.
 
-Les scripts attendus par la carte utilisent désormais le préfixe neutre `ha_diag_`.
+The scanner deliberately skips `.storage`, `secrets.yaml`, `known_devices.yaml`, `custom_components`, backups, `www`, media, TTS and dependency directories. It also limits the number and size of scanned files.
 
-## Avant de repartager votre version
+Raw configuration content is not stored in sensor attributes or diagnostics. The public sensors expose aggregate counts and scores only.
 
-Si vous adaptez le dashboard à votre installation puis souhaitez le publier, relisez le YAML avant diffusion. Des `entity_id`, URL locales, noms de pièces ou appareils peuvent révéler des informations personnelles même lorsqu'aucun mot de passe n'est présent.
+## No external transport
 
-Ne publiez jamais un export brut de `.storage`, de secrets, de tokens ou d'identifiants d'accès Home Assistant.
+The integration has no external Python requirements and no network client. Its audits run locally inside Home Assistant.
+
+## Before sharing your own modified dashboard
+
+Review any dashboard YAML you have customized before publishing it. Entity IDs, room names and URLs can reveal private information even when no password is present. Never publish raw `.storage`, secrets, access tokens or Home Assistant credentials.

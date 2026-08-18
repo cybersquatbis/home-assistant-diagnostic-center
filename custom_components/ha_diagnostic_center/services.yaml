@@ -1,0 +1,7 @@
+run_all: {}
+audit_configuration: {}
+build_registry: {}
+analyze_usage: {}
+analyze_dependencies: {}
+audit_alarm: {}
+audit_energy: {}

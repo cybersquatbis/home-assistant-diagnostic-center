@@ -1,16 +1,28 @@
 # Changelog
 
-## V1.0.0 — Community Edition
+## V2.0.0-beta.1 - Community backend
 
-- première publication publique de HA Diagnostic Center ;
-- anonymisation des références personnelles ;
-- publication du cockpit Lovelace `custom:button-card` ;
-- contrat backend documenté avec 6 capteurs et 7 scripts ;
-- guide d'installation ajouté ;
-- rapport de validation ajouté ;
-- documentation de confidentialité ajoutée ;
-- texte de partage Facebook inclus.
+- add installable `ha_diagnostic_center` custom integration;
+- add six generated diagnostic sensors compatible with the public cockpit contract;
+- add seven read-only Home Assistant service actions;
+- add configuration, registry, usage, dependency, alarm and energy audit engines;
+- add local privacy-preserving YAML reference scan;
+- add V2 Lovelace dashboard calling integration actions directly;
+- add HACS metadata and GitHub validation workflows;
+- keep the V1 dashboard available as a legacy interface.
 
-### Limitation connue
+### Beta note
 
-Cette V1.0.0 publie l'interface du Diagnostic Center. Les moteurs backend d'audit ne sont pas inclus dans le fichier source communautaire et ne sont donc pas inventés dans cette version.
+Python/JSON/YAML syntax can be validated in CI, but the integration still needs real Home Assistant installation testing before a stable V2.0.0 tag.
+
+## V1.0.0 - Community Edition
+
+- first public release of HA Diagnostic Center;
+- anonymized private references;
+- published the `custom:button-card` Lovelace cockpit;
+- documented the legacy contract with 6 sensors and 7 scripts;
+- added installation, privacy and validation notes.
+
+### Known V1 limitation
+
+V1 publishes the interface only. Its audit backend was not included.
