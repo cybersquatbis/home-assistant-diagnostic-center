@@ -1,0 +1,340 @@
+# HA Diagnostic Center - Community V2
+# Requires custom:button-card and the ha_diagnostic_center custom integration.
+# V2 calls integration services directly. No script.ha_diag_* shim is required.
+
+type: vertical-stack
+cards:
+  - type: custom:button-card
+    entity: sensor.configuration_manager_audit
+    show_icon: false
+    show_name: false
+    show_state: false
+    triggers_update:
+      - sensor.configuration_manager_audit
+      - sensor.engineering_audit_alarme
+      - sensor.engineering_audit_energie
+      - sensor.dependency_graph_systeme
+    custom_fields:
+      body: |
+        [[[
+          const num = (id, attr, fallback=0) => {
+            const value = Number(states[id]?.attributes?.[attr]);
+            return Number.isFinite(value) ? value : fallback;
+          };
+          const cfg = Math.round(num('sensor.configuration_manager_audit','score'));
+          const alarm = Math.round(num('sensor.engineering_audit_alarme','score',100));
+          const energy = Math.round(num('sensor.engineering_audit_energie','score',100));
+          const risk = Math.round(num('sensor.dependency_graph_systeme','risk_score'));
+          const critical = num('sensor.configuration_manager_audit','critical_count')
+            + num('sensor.engineering_audit_alarme','p1_count')
+            + num('sensor.engineering_audit_energie','p1_count');
+          const global = Math.round((cfg + alarm + energy + Math.max(0,100-risk)) / 4);
+          let color = '#86efac';
+          let status = 'SYSTEME SOUS CONTROLE';
+          if (critical > 0) {
+            color = '#f87171';
+            status = 'PRIORITE TECHNIQUE DETECTEE';
+          } else if (global < 80 || risk >= 25) {
+            color = '#facc15';
+            status = 'SURVEILLANCE RECOMMANDEE';
+          }
+          const metric = (label, value) => `
+            <div style="padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);text-align:center;">
+              <span style="display:block;color:#94a3b8;font-size:8px;font-weight:900;">${label}</span>
+              <b style="display:block;margin-top:5px;font-size:18px;color:${color};">${value}</b>
+            </div>`;
+          return `
+            <div style="display:grid;grid-template-columns:1.5fr repeat(4,minmax(0,1fr));gap:9px;align-items:center;height:100%;">
+              <div style="min-width:0;">
+                <div style="font-size:18px;font-weight:1000;color:#f8fafc;letter-spacing:.04em;">HA DIAGNOSTIC CENTER</div>
+                <div style="margin-top:5px;color:${color};font-size:10px;font-weight:900;">${status}</div>
+                <div style="margin-top:7px;color:#94a3b8;font-size:9px;">Community V2 - backend local read-only</div>
+              </div>
+              ${metric('GLOBAL', `${global}%`)}
+              ${metric('CONFIG', `${cfg}%`)}
+              ${metric('ALARME', `${alarm}%`)}
+              ${metric('RISQUE', `${risk}`)}
+            </div>`;
+        ]]]
+    styles:
+      card:
+        - padding: 16px
+        - border-radius: 20px
+        - min-height: 104px
+        - background: linear-gradient(135deg,rgba(2,20,33,.97),rgba(15,23,42,.98))
+        - border: 1px solid rgba(34,211,238,.28)
+        - box-shadow: inset 0 0 22px rgba(34,211,238,.05)
+      custom_fields:
+        body:
+          - width: 100%
+
+  - type: custom:button-card
+    entity: sensor.configuration_manager_audit
+    name: "ANALYSER TOUTE LA MAISON"
+    icon: mdi:play-circle-outline
+    show_state: false
+    tap_action:
+      action: call-service
+      service: ha_diagnostic_center.run_all
+      confirmation:
+        text: "Lancer tous les diagnostics locaux en lecture seule ?"
+    custom_fields:
+      note: "Configuration - Inventaire - Usages - Dependances - Alarme - Energie"
+    styles:
+      card:
+        - height: 76px
+        - padding: 10px 16px
+        - border-radius: 18px
+        - background: linear-gradient(135deg,rgba(6,78,99,.84),rgba(15,23,42,.97))
+        - border: 1px solid rgba(34,211,238,.36)
+        - color: white
+      grid:
+        - grid-template-areas: '"i n" "i note"'
+        - grid-template-columns: 48px 1fr
+      icon:
+        - width: 34px
+        - color: "#67e8f9"
+      name:
+        - justify-self: start
+        - font-size: 15px
+        - font-weight: 900
+      custom_fields:
+        note:
+          - justify-self: start
+          - color: "#cbd5e1"
+          - font-size: 9px
+
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: custom:button-card
+        entity: sensor.configuration_manager_audit
+        name: "1 - CONFIGURATION & INVENTAIRE"
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: call-service
+          service: ha_diagnostic_center.audit_configuration
+        hold_action:
+          action: more-info
+        custom_fields:
+          body: |
+            [[[
+              const a = entity?.attributes || {};
+              const r = states['sensor.registry_central_etat']?.attributes || {};
+              const score = Number(a.score ?? 0);
+              const critical = Number(a.critical_count ?? 0);
+              const active = Number(r.active_entities_count ?? 0);
+              const unavailable = Number(a.unavailable_count ?? 0);
+              const color = critical > 0 ? '#f87171' : score >= 85 ? '#86efac' : '#facc15';
+              return `
+                <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px;">
+                  ${[['SCORE',`${score}%`],['CRIT',critical],['ACTIFS',active],['INDISPO',unavailable]].map(([l,v]) => `
+                    <div style="padding:8px 4px;border-radius:10px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);">
+                      <span style="display:block;color:#94a3b8;font-size:7px;font-weight:900;">${l}</span>
+                      <b style="display:block;margin-top:5px;color:${color};font-size:15px;">${v}</b>
+                    </div>`).join('')}
+                </div>
+                <div style="margin-top:9px;color:#94a3b8;font-size:8px;">Tap: relancer l'audit - Hold: details du capteur</div>`;
+            ]]]
+        styles:
+          card: &diag_card
+            - padding: 12px
+            - min-height: 145px
+            - border-radius: 18px
+            - color: white
+            - background: linear-gradient(145deg,rgba(7,36,27,.80),rgba(15,23,42,.96))
+            - border: 1px solid rgba(34,197,94,.30)
+          name: &diag_name
+            - justify-self: start
+            - font-size: 11px
+            - font-weight: 900
+            - color: "#e2e8f0"
+
+      - type: custom:button-card
+        entity: sensor.engineering_analyse_systeme
+        name: "2 - USAGES & COMMANDES"
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: call-service
+          service: ha_diagnostic_center.analyze_usage
+        hold_action:
+          action: more-info
+        custom_fields:
+          body: |
+            [[[
+              const a = entity?.attributes || {};
+              const values = [
+                ['ELEMENTS',a.entities_count ?? 0],
+                ['REFERENCES',a.references_count ?? 0],
+                ['COMMANDES',a.write_candidates_count ?? 0],
+                ['MANQUANTS',a.missing_reference_count ?? 0],
+              ];
+              return `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px;">${values.map(([l,v]) => `
+                <div style="padding:8px 4px;border-radius:10px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);">
+                  <span style="display:block;color:#94a3b8;font-size:7px;font-weight:900;">${l}</span>
+                  <b style="display:block;margin-top:5px;color:#d8b4fe;font-size:15px;">${v}</b>
+                </div>`).join('')}</div>
+                <div style="margin-top:9px;color:#94a3b8;font-size:8px;">Scan YAML local, sans stocker le contenu des fichiers.</div>`;
+            ]]]
+        styles:
+          card:
+            - padding: 12px
+            - min-height: 145px
+            - border-radius: 18px
+            - color: white
+            - background: linear-gradient(145deg,rgba(36,20,58,.80),rgba(15,23,42,.96))
+            - border: 1px solid rgba(168,85,247,.30)
+          name: *diag_name
+
+      - type: custom:button-card
+        entity: sensor.dependency_graph_systeme
+        name: "3 - DEPENDANCES & RISQUE"
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: call-service
+          service: ha_diagnostic_center.analyze_dependencies
+        hold_action:
+          action: more-info
+        custom_fields:
+          body: |
+            [[[
+              const a = entity?.attributes || {};
+              const risk = Number(a.risk_score ?? 0);
+              const color = (a.critical_entities_count ?? 0) > 0 ? '#f87171' : risk >= 25 ? '#facc15' : '#fb923c';
+              const values = [['RISQUE',risk],['CRITIQUES',a.critical_entities_count ?? 0],['HAUTES',a.high_entities_count ?? 0],['MANQUANTS',a.missing_entities_count ?? 0]];
+              return `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px;">${values.map(([l,v]) => `
+                <div style="padding:8px 4px;border-radius:10px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);">
+                  <span style="display:block;color:#94a3b8;font-size:7px;font-weight:900;">${l}</span>
+                  <b style="display:block;margin-top:5px;color:${color};font-size:15px;">${v}</b>
+                </div>`).join('')}</div>
+                <div style="margin-top:9px;color:#94a3b8;font-size:8px;">Risque estime a partir des references et de la disponibilite.</div>`;
+            ]]]
+        styles:
+          card:
+            - padding: 12px
+            - min-height: 145px
+            - border-radius: 18px
+            - color: white
+            - background: linear-gradient(145deg,rgba(56,29,8,.80),rgba(15,23,42,.96))
+            - border: 1px solid rgba(251,146,60,.30)
+          name: *diag_name
+
+      - type: custom:button-card
+        entity: sensor.engineering_audit_alarme
+        name: "4 - ALARME"
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: call-service
+          service: ha_diagnostic_center.audit_alarm
+        hold_action:
+          action: more-info
+        custom_fields:
+          body: |
+            [[[
+              const a = entity?.attributes || {};
+              const score = Number(a.score ?? 100);
+              const color = (a.p1_count ?? 0) > 0 ? '#f87171' : score >= 85 ? '#86efac' : '#facc15';
+              const values = [['SCORE',`${score}%`],['P1',a.p1_count ?? 0],['P2',a.p2_count ?? 0],['PANELS',a.panel_count ?? 0]];
+              return `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px;">${values.map(([l,v]) => `
+                <div style="padding:8px 4px;border-radius:10px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);">
+                  <span style="display:block;color:#94a3b8;font-size:7px;font-weight:900;">${l}</span>
+                  <b style="display:block;margin-top:5px;color:${color};font-size:15px;">${v}</b>
+                </div>`).join('')}</div>
+                <div style="margin-top:9px;color:#94a3b8;font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${a.next_action ?? 'Aucun diagnostic'}</div>`;
+            ]]]
+        styles:
+          card:
+            - padding: 12px
+            - min-height: 145px
+            - border-radius: 18px
+            - color: white
+            - background: linear-gradient(145deg,rgba(53,18,29,.80),rgba(15,23,42,.96))
+            - border: 1px solid rgba(244,63,94,.30)
+          name: *diag_name
+
+      - type: custom:button-card
+        entity: sensor.engineering_audit_energie
+        name: "5 - ENERGIE"
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: call-service
+          service: ha_diagnostic_center.audit_energy
+        hold_action:
+          action: more-info
+        custom_fields:
+          body: |
+            [[[
+              const a = entity?.attributes || {};
+              const score = Number(a.score ?? 100);
+              const color = (a.p1_count ?? 0) > 0 ? '#f87171' : score >= 85 ? '#86efac' : '#facc15';
+              const values = [['SCORE',`${score}%`],['P1',a.p1_count ?? 0],['P2',a.p2_count ?? 0],['CAPTEURS',a.energy_sensor_count ?? 0]];
+              return `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px;">${values.map(([l,v]) => `
+                <div style="padding:8px 4px;border-radius:10px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);">
+                  <span style="display:block;color:#94a3b8;font-size:7px;font-weight:900;">${l}</span>
+                  <b style="display:block;margin-top:5px;color:${color};font-size:15px;">${v}</b>
+                </div>`).join('')}</div>
+                <div style="margin-top:9px;color:#94a3b8;font-size:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${a.next_action ?? 'Aucun diagnostic'}</div>`;
+            ]]]
+        styles:
+          card:
+            - padding: 12px
+            - min-height: 145px
+            - border-radius: 18px
+            - color: white
+            - background: linear-gradient(145deg,rgba(46,36,8,.80),rgba(15,23,42,.96))
+            - border: 1px solid rgba(250,204,21,.30)
+          name: *diag_name
+
+      - type: custom:button-card
+        entity: sensor.registry_central_etat
+        name: "6 - REGISTRE SYSTEME"
+        show_icon: false
+        show_state: false
+        tap_action:
+          action: call-service
+          service: ha_diagnostic_center.build_registry
+        hold_action:
+          action: more-info
+        custom_fields:
+          body: |
+            [[[
+              const a = entity?.attributes || {};
+              const values = [['ACTIFS',a.active_entities_count ?? 0],['REGISTRE',a.entity_registry_count ?? 0],['APPAREILS',a.devices_count ?? 0],['DESACTIVES',a.disabled_entities_count ?? 0]];
+              return `<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:8px;">${values.map(([l,v]) => `
+                <div style="padding:8px 4px;border-radius:10px;text-align:center;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);">
+                  <span style="display:block;color:#94a3b8;font-size:7px;font-weight:900;">${l}</span>
+                  <b style="display:block;margin-top:5px;color:#67e8f9;font-size:15px;">${v}</b>
+                </div>`).join('')}</div>
+                <div style="margin-top:9px;color:#94a3b8;font-size:8px;">Inventaire runtime Home Assistant, sans modifier les registres.</div>`;
+            ]]]
+        styles:
+          card:
+            - padding: 12px
+            - min-height: 145px
+            - border-radius: 18px
+            - color: white
+            - background: linear-gradient(145deg,rgba(7,31,48,.80),rgba(15,23,42,.96))
+            - border: 1px solid rgba(34,211,238,.30)
+          name: *diag_name
+
+  - type: custom:button-card
+    name: "V2 COMMUNITY - LOCAL / READ ONLY"
+    show_icon: false
+    show_state: false
+    styles:
+      card:
+        - height: 34px
+        - border-radius: 12px
+        - background: rgba(15,23,42,.82)
+        - border: 1px solid rgba(148,163,184,.16)
+        - color: "#94a3b8"
+      name:
+        - font-size: 8px
+        - font-weight: 900
+        - letter-spacing: .08em

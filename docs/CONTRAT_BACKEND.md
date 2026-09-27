@@ -1,40 +1,28 @@
-# Contrat backend de la carte
+# Backend contract
 
-La carte attend les entités suivantes.
+## Community V2 generated sensors
 
-## Capteurs
+A clean V2 installation exposes:
 
-- `sensor.configuration_manager_audit`
-  - état : `ok`, `attention`, `critique`, etc.
-  - attributs utilisés : `score`, `critical_count`.
+- `sensor.configuration_manager_audit`: `score`, `critical_count`, `unavailable_count`, `unknown_count`, `orphaned_registry_count`, `failed_config_entries_count`.
+- `sensor.registry_central_etat`: `active_entities_count`, `entity_registry_count`, `devices_count`, `config_entries_count`, `disabled_entities_count`.
+- `sensor.engineering_analyse_systeme`: `entities_count`, `references_count`, `write_candidates_count`, `missing_reference_count`, scan counters.
+- `sensor.dependency_graph_systeme`: `critical_entities_count`, `high_entities_count`, `missing_entities_count`, `risk_score`.
+- `sensor.engineering_audit_alarme`: `score`, `p1_count`, `p2_count`, `panel_count`, `referenced_panel_count`, `next_action`.
+- `sensor.engineering_audit_energie`: `score`, `p1_count`, `p2_count`, `energy_sensor_count`, `next_action`.
 
-- `sensor.registry_central_etat`
-  - attribut utilisé : `active_entities_count`.
+## Community V2 actions
 
-- `sensor.engineering_analyse_systeme`
-  - attributs utilisés : `entities_count`, `references_count`, `write_candidates_count`.
+- `ha_diagnostic_center.run_all`
+- `ha_diagnostic_center.audit_configuration`
+- `ha_diagnostic_center.build_registry`
+- `ha_diagnostic_center.analyze_usage`
+- `ha_diagnostic_center.analyze_dependencies`
+- `ha_diagnostic_center.audit_alarm`
+- `ha_diagnostic_center.audit_energy`
 
-- `sensor.dependency_graph_systeme`
-  - attributs utilisés : `critical_entities_count`, `high_entities_count`, `risk_score`.
+The V2 dashboard calls these actions directly.
 
-- `sensor.engineering_audit_alarme`
-  - attributs utilisés : `score`, `p1_count`, `p2_count`.
+## V1 legacy script contract
 
-- `sensor.engineering_audit_energie`
-  - attributs utilisés : `score`, `p1_count`, `p2_count`, `next_action`.
-
-## Scripts publics attendus
-
-- `script.ha_diag_analyser_systeme_complet`
-- `script.ha_diag_lancer_audit_configuration`
-- `script.ha_diag_construire_registry`
-- `script.ha_diag_lancer_analyse_usages_systeme`
-- `script.ha_diag_lancer_analyse_dependances_systeme`
-- `script.ha_diag_analyser_alarme`
-- `script.ha_diag_analyser_energie_complete`
-
-## Adapter à son installation
-
-Si votre backend existe déjà sous d'autres noms, il n'est pas nécessaire de renommer vos entités. Modifiez les références dans `HA_DIAGNOSTIC_CENTER_PUBLIC.yaml` pour pointer vers vos propres capteurs et scripts.
-
-Aucun de ces noms n'est imposé par Home Assistant : il s'agit du contrat choisi pour cette édition communautaire.
+The original V1 dashboard remains unchanged and can still be wired to the legacy `script.ha_diag_*` IDs. V2 itself does not create or require those script entities.
